@@ -1,0 +1,122 @@
+{
+  "input": {
+    "prompt": {
+      "1": {
+        "class_type": "UNETLoader",
+        "inputs": {
+          "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+          "weight_dtype": "default"
+        }
+      },
+      "2": {
+        "class_type": "CLIPLoader",
+        "inputs": {
+          "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+          "type": "qwen_image"
+        }
+      },
+      "3": {
+        "class_type": "VAELoader",
+        "inputs": {
+          "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+        }
+      },
+      "4": {
+        "class_type": "TextEncodeQwenImage21",
+        "inputs": {
+          "clip": [
+            "2",
+            0
+          ],
+          "prompt": "Cinematic vertical film still: night street under rain, cold desaturated palette, hard practical light, single red accent.",
+          "negative_prompt": "text, letters, numbers, logo, watermark, low quality, flat gray",
+          "resolution": 1024
+        }
+      },
+      "5": {
+        "class_type": "EmptyLatentImage",
+        "inputs": {
+          "width": 768,
+          "height": 1344,
+          "batch_size": 1
+        }
+      },
+      "6": {
+        "class_type": "KSampler",
+        "inputs": {
+          "model": [
+            "1",
+            0
+          ],
+          "positive": [
+            "4",
+            0
+          ],
+          "negative": [
+            "4",
+            1
+          ],
+          "latent_image": [
+            "5",
+            0
+          ],
+          "seed": 20261129,
+          "steps": 30,
+          "cfg": 1.0,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "denoise": 1.0
+        }
+      },
+      "7": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "6",
+            0
+          ],
+          "vae": [
+            "3",
+            0
+          ]
+        }
+      },
+      "8": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "images": [
+            "7",
+            0
+          ],
+          "filename_prefix": "keyframe_t2i"
+        }
+      }
+    },
+    "parameter": {
+      "mode": "generate",
+      "scene_id": 1,
+      "width": 768,
+      "height": 1344,
+      "seed": 20261129,
+      "steps": 30,
+      "cfg": 1.0,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "prompt": "Cinematic vertical film still: night street under rain",
+      "negative_prompt": "text, letters, numbers, logo, watermark, low quality, flat gray",
+      "model": {
+        "id": "1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d",
+        "slug": "qwen-image-2.1",
+        "name": "Qwen-Image 2.1",
+        "license": "research",
+        "graph_revision": "qwen-image-2.1-t2i-v1",
+        "graph_hash": "b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c"
+      }
+    }
+  },
+  "policy": {
+    "executionTimeout": 1200000,
+    "ttl": 1200000
+  }
+}

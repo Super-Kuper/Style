@@ -41,7 +41,9 @@ def _assert_invalid(validator: Draft202012Validator, payload: object) -> None:
 # --- Примеры -----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", ["request-edit.json", "request-i2i.json", "health.request.json"])
+@pytest.mark.parametrize(
+    "name", ["request-edit.json", "request-i2i.json", "request-t2i.json", "health.request.json"]
+)
 def test_input_examples_are_valid(input_validator: Draft202012Validator, name: str) -> None:
     input_validator.validate(load_json(contract_dir() / "examples" / name))
 

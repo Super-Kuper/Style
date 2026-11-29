@@ -46,11 +46,29 @@ def test_no_duplicate_names() -> None:
 def test_expected_layout_and_models() -> None:
     rows = _rows()
     by_name = {row[1]: row[0] for row in rows}
-    # Refs profile: only the Qwen-Image-Edit 2511 compose/identity/clean trio.
-    assert len(rows) == 3
+    # Refs profile: Qwen-Image-Edit 2511 compose/identity/clean + Qwen-Image 2.1 t2i.
+    assert len(rows) == 6
     assert by_name["qwen_image_edit_2511_fp8mixed.safetensors"] == "diffusion_models"
     assert by_name["qwen_2.5_vl_7b_fp8_scaled.safetensors"] == "text_encoders"
     assert by_name["qwen_image_vae.safetensors"] == "vae"
+    assert by_name["qwen_image_2.1_int8_convrot.safetensors"] == "diffusion_models"
+    assert by_name["qwen3vl_8b_int8_convrot.safetensors"] == "text_encoders"
+    assert by_name["qwen_image_2.1_vae_bf16.safetensors"] == "vae"
+
+
+def test_qwen21_trio_is_commit_pinned() -> None:
+    """Qwen-Image 2.1: те же три файла, что в t2i-графе каталога, pinned на commit."""
+
+    rows = {row[1]: row for row in _rows()}
+    names = {
+        "qwen_image_2.1_int8_convrot.safetensors",
+        "qwen3vl_8b_int8_convrot.safetensors",
+        "qwen_image_2.1_vae_bf16.safetensors",
+    }
+    assert names <= set(rows)
+    commits = {PIN_RE.search(rows[name][2]).group(1) for name in names}
+    assert len(commits) == 1, commits
+    assert all("/Qwen-Image-2.1/" in rows[name][2] for name in names)
 
 
 def test_contract_example_graphs_reference_manifest_files() -> None:
@@ -61,7 +79,7 @@ def test_contract_example_graphs_reference_manifest_files() -> None:
     from helpers import contract_dir
 
     volume_files = {row[1] for row in _rows()}
-    for example in ("request-edit.json", "request-i2i.json"):
+    for example in ("request-edit.json", "request-i2i.json", "request-t2i.json"):
         payload = json.loads((contract_dir() / "examples" / example).read_text(encoding="utf-8"))
         graph = payload["input"]["prompt"]
         for node in graph.values():

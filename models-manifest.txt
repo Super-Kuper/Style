@@ -1,14 +1,26 @@
-# Model manifest for image-refs-serverless (Qwen-Image-Edit 2511 compose profile).
+# Model manifest for image-refs-serverless (Qwen-Image-Edit 2511 refs + Qwen-Image 2.1 t2i).
 #
 # Format (tab-separated): <models subdir>\t<filename>\t<URL>[\t<sha256>]
 # Consumed by populate-volume.sh at worker boot (VOLUME_AUTOPOPULATE=true):
 # files land in /runpod-volume/models/<subdir>/<filename>, which is exactly the
 # layout extra_model_paths.yaml exposes to ComfyUI.
 #
-# Profile: three pinned files used by the Qwen-Image-Edit 2511 compose /
-# identity / clean graphs. Total ~30.16 GB. FLUX.2 klein 4B and
-# Qwen-Image-2512 are intentionally NOT in this manifest: t2i is out of scope
-# for this image. The worker and contract (image-serverless/v1) are unchanged.
+# Profile: six pinned files.
+#   * Qwen-Image-Edit 2511 — compose / identity / clean graphs: diffusion model,
+#     Qwen2.5-VL text encoder, Qwen-Image VAE (~30.16 GB);
+#   * Qwen-Image 2.1 — t2i keyframe graph: int8 diffusion model, Qwen3-VL text
+#     encoder, Qwen-Image 2.1 VAE (~17.28 GB). The int8 set is the 48 GB fit
+#     (bf16 is ~32 GB of weights); ComfyUI v0.44.0 already has the core nodes
+#     (TextEncodeQwenImage21), no custom nodes.
+# Total ~47.44 GB. FLUX.2 klein 4B and Qwen-Image-2512 are intentionally NOT in
+# this manifest: those are the general image-serverless t2i profile. The worker
+# and contract (image-serverless/v1) are unchanged.
+#
+# Qwen-Image 2.1 is open-weight but under the Qwen Research License
+# (qwen-research): the service catalog marks it `license=research`, so it is
+# hidden from commercial scenarios and opens only for a scenario explicitly
+# marked `commercial_use=non_commercial` with `image.license_mode=allow_restricted`.
+# The worker itself does not enforce licenses; it executes the graph it is sent.
 #
 # Reusing an existing full image-serverless volume is supported: populate only
 # checks/downloads the rows below; ComfyUI still sees every file on the volume
@@ -20,9 +32,12 @@
 # rejects a URL without /resolve/<40-hex-commit>/ and fails with a readable
 # error, so a non-pinned manifest never silently downloads moving weights.
 #
-# Approximate sizes: diffusion model ~20.53 GB, text encoder ~9.38 GB,
-# VAE ~0.25 GB; total ~30.16 GB. The old 100 GB volume is enough; a dedicated
-# 40 GB volume is enough for this profile.
+# Approximate sizes: Qwen-Image-Edit 2511 ~30.16 GB (20.53 + 9.38 + 0.25),
+# Qwen-Image 2.1 ~17.28 GB (7.26 + 9.35 + 0.68). The old 100 GB volume is
+# enough; a dedicated 40 GB volume is NOT enough for both models (44.2 GiB).
 diffusion_models	qwen_image_edit_2511_fp8mixed.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image-Edit/resolve/f68ace85e60b4a02a323e394253731947657b7d2/split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors	c9fdc158e46d3b61ef75f21ae866ca2fe808bf4a53643120d1c1e87c19280a4e
 text_encoders	qwen_2.5_vl_7b_fp8_scaled.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors	cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
 vae	qwen_image_vae.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/vae/qwen_image_vae.safetensors	a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+diffusion_models	qwen_image_2.1_int8_convrot.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_int8_convrot.safetensors	cb74113cb03faecd79611b01fd7fd642f0aa60d6f0b95086abee214d75eaa57d
+text_encoders	qwen3vl_8b_int8_convrot.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors	8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f
+vae	qwen_image_2.1_vae_bf16.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors	bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9

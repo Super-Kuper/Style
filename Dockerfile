@@ -1,9 +1,11 @@
 # =============================================================================
 # Refs image serverless worker — RunPod serverless (contract image-serverless/v1).
 #
-# Dedicated profile for the first-frame-by-reference flow:
-# Qwen-Image-Edit 2511 compose/identity/clean on the existing network volume.
-# The manifest is the three pinned files of that model; t2i is not shipped.
+# Dedicated profile for the first-frame flow:
+# Qwen-Image-Edit 2511 compose/identity/clean and Qwen-Image 2.1 t2i on the
+# existing network volume. The manifest ships six pinned files (both models).
+# Qwen-Image 2.1 is research-licensed: the service catalog gates it, the worker
+# only executes the graph.
 #
 # Base image — the official ComfyUI v0.44.0 CUDA 13.0 image, pinned by digest
 # (the same base the H3 worker uses; read-only reference):
@@ -19,10 +21,11 @@
 # Our ENTRYPOINT (docker/entrypoint.sh) starts ComfyUI on 127.0.0.1:8188 and
 # never calls the base /start.sh.
 #
-# Image profile: Qwen-Image-Edit 2511 (compose / identity / clean) only. The
-# graph is built by the video_gen catalog; the image carries no weights and no
-# t2i models (FLUX.2 klein 4B / Qwen-Image-2512 are out of scope). Core ComfyUI
-# nodes cover the profile; pod custom nodes are removed at build time.
+# Image profile: Qwen-Image-Edit 2511 (compose / identity / clean) and
+# Qwen-Image 2.1 (t2i). The graph is built by the video_gen catalog; the image
+# carries no weights. FLUX.2 klein 4B / Qwen-Image-2512 stay in the general
+# image-serverless profile. Core ComfyUI nodes cover both profiles; pod custom
+# nodes are removed at build time.
 #
 # Structural build without ComfyUI/GPU (CI-like check):
 #   docker build --build-arg BASE_IMAGE=python:3.12-slim \
@@ -53,8 +56,8 @@ ARG COMFYUI_VERSION=v0.44.0
 # =1 — skip ComfyUI installation (structural stub build).
 ARG SKIP_COMFY_PACKAGES=0
 
-# Worker version for logs/labels: --build-arg IMAGE_WORKER_VERSION=1.0.0.
-ARG IMAGE_WORKER_VERSION=1.0.0
+# Worker version for logs/labels: --build-arg IMAGE_WORKER_VERSION=1.1.0.
+ARG IMAGE_WORKER_VERSION=1.1.0
 
 # ARG PYTHONPATH is declared on purpose: it preserves the base image PYTHONPATH
 # when our path is appended below and removes the UndefinedVar build warning.

@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "image-refs-serverless-worker"
-version = "1.0.0"
-description = "RunPod serverless worker for the refs image profile: Qwen-Image-Edit 2511 compose/identity/clean (contract image-serverless/v1)"
+version = "1.1.0"
+description = "RunPod serverless worker for the refs image profile: Qwen-Image-Edit 2511 compose/identity/clean and Qwen-Image 2.1 t2i (contract image-serverless/v1)"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "video_gen image serverless worker" }]
-keywords = ["runpod", "serverless", "comfyui", "image", "keyframe", "qwen-image-edit", "references"]
+keywords = ["runpod", "serverless", "comfyui", "image", "keyframe", "qwen-image-edit", "qwen-image-2.1", "references"]
 classifiers = [
     "Programming Language :: Python :: 3.12",
     "License :: OSI Approved :: MIT License",

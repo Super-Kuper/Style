@@ -52,7 +52,7 @@ def t2i_graph(
     scheduler: str = "simple",
     unet_name: str = "flux-2-klein-4b.safetensors",
 ) -> dict[str, Any]:
-    """Generic KSampler-based graph fixture (the refs profile ships no t2i example)."""
+    """Generic KSampler-based graph fixture (the refs profile also ships a t2i example)."""
 
     return {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": unet_name, "weight_dtype": "default"}},
