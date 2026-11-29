@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "image-refs-serverless-worker"
-version = "1.1.0"
+version = "1.2.0"
 description = "RunPod serverless worker for the refs image profile: Qwen-Image-Edit 2511 compose/identity/clean and Qwen-Image 2.1 t2i (contract image-serverless/v1)"
 readme = "README.md"
 requires-python = ">=3.12"

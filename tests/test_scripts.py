@@ -167,20 +167,19 @@ def test_runpod_metadata_is_valid_json() -> None:
     assert "VOLUME_AUTOPOPULATE" in {item["key"] for item in tests["config"]["env"]}
 
 
-def test_hub_gpu_pools_are_48gb_with_full_card_fallback() -> None:
-    """Профиль refs: 48 GB остаются первыми, запас — полная A100 80 GB.
+def test_hub_gpu_pools_are_80gb_or_larger() -> None:
+    """Профиль refs: только полные карты 80+ ГБ.
 
-    MIG-срез (`BLACKWELL_96` / PRO 6000 MIG 48GB) в этом профиле не нужен:
-    latency первых кадров важнее доступности. `BLACKWELL_96` поэтому не
-    добавляется; `AMPERE_80` — полная карта, а не срез, и только фолбэк.
+    Qwen-Image 2.1 i2i (7B int8 + init-латент + VAE 64ch) не гарантирует
+    запас на 48 ГБ, поэтому 48-гигабайтные пулы из профиля убраны. Обе карты —
+    полные, не MIG-срезы.
     """
 
     hub = json.loads((ROOT / ".runpod" / "hub.json").read_text(encoding="utf-8"))
     pools = [item.strip() for item in hub["config"]["gpuIds"].split(",")]
-    assert pools[0] in {"AMPERE_48", "ADA_48_PRO"}, pools
-    assert {"AMPERE_48", "ADA_48_PRO"} <= set(pools), pools
-    assert "AMPERE_80" in pools, pools
-    assert "BLACKWELL_96" not in pools, pools
+    assert pools[0] in {"AMPERE_80", "BLACKWELL_96"}, pools
+    assert {"AMPERE_80", "BLACKWELL_96"} <= set(pools), pools
+    assert not {"AMPERE_48", "ADA_48_PRO"} & set(pools), pools
 
     tests = json.loads((ROOT / ".runpod" / "tests.json").read_text(encoding="utf-8"))
     assert tests["config"]["gpuTypeId"].startswith("NVIDIA ")

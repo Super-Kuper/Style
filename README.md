@@ -1,7 +1,7 @@
 # image-refs-serverless — Qwen-Image-Edit 2511 refs + Qwen-Image 2.1 t2i worker
 
 RunPod serverless worker for the **first-frame** flow. It runs ComfyUI v0.44.0 on
-one 48 GB GPU, executes a **prepared ComfyUI API graph** built by the video_gen
+one 80 GB GPU (A100 80 GB / RTX PRO 6000 96 GB), executes a **prepared ComfyUI API graph** built by the video_gen
 catalog (Qwen-Image-Edit 2511 compose / identity / clean, or Qwen-Image 2.1 t2i),
 and returns the generated image plus execution-fact telemetry. The contract is
 **`image-serverless/v1`** and is unchanged:
@@ -13,6 +13,7 @@ This is a dedicated profile, not the general image stand:
 |---|---|---|
 | Qwen-Image-Edit 2511 | compose (style-sheet + location + characters), identity, clean | fp8mixed diffusion model + Qwen2.5-VL text encoder + Qwen-Image VAE |
 | Qwen-Image 2.1 | t2i keyframe (`TextEncodeQwenImage21`) | int8 diffusion model + Qwen3-VL text encoder + Qwen-Image 2.1 VAE |
+| Qwen-Image 2.1 i2i | style reference as init image (768×1344, denoise 0.8) | same int8 trio; the graph is catalog data |
 
 The manifest contains **six pinned files** (~47.44 GB):
 
@@ -74,9 +75,9 @@ plus the 17.28 GB Qwen-Image 2.1 trio → ~84 GB used, ~16 GB free. A dedicated
 ## Build
 
 ```bash
-docker build -t <registry>/image-refs-serverless:1.1.0 .
-docker push <registry>/image-refs-serverless:1.1.0
-docker inspect --format='{{index .RepoDigests 0}}' <registry>/image-refs-serverless:1.1.0
+docker build -t <registry>/image-refs-serverless:1.2.0 .
+docker push <registry>/image-refs-serverless:1.2.0
+docker inspect --format='{{index .RepoDigests 0}}' <registry>/image-refs-serverless:1.2.0
 ```
 
 Pin the digest. RunPod Hub can build the image from this repository
@@ -95,7 +96,7 @@ docker run --rm --entrypoint python image-refs-serverless:stub -c "import image_
 | Parameter | Value |
 |---|---|
 | Type | `QUEUE` |
-| GPU | 48 GB primary: `AMPERE_48`, `ADA_48_PRO`; fallback full A100 80 GB (`AMPERE_80`). `BLACKWELL_96` is not used (MIG 2g.48gb slices are slow for this profile). |
+| GPU | 80+ GB only: `AMPERE_80` (A100 80 GB) and `BLACKWELL_96` (RTX PRO 6000 96 GB, full card). 48 GB pools (`AMPERE_48`, `ADA_48_PRO`) are not used: Qwen-Image 2.1 i2i needs the headroom; MIG 48 GB slices are not a substitute. |
 | Workers | `max=1`, `min=0` (or `1` for a working session), `idleTimeout=300–600` |
 | Endpoint timeout | 1200 s (a warm compose frame is ~70 s; a cold first frame is minutes; the 7B Qwen-Image 2.1 t2i is measured live) |
 | `RUNPOD_INIT_TIMEOUT` | 1800 (first populate of a new volume; not needed on a warm one) |
@@ -175,8 +176,9 @@ health, cancellation, manifest pinning (six files, two models), shell syntax.
 
 - This profile ships Qwen-Image-2.1 **t2i only**; compose/identity/clean remain
   on Qwen-Image-Edit 2511. Adding Qwen 2.1 edit graphs is a separate change.
-- Qwen-Image 2.1 is research-licensed; it is not available to commercial
-  scenarios and stays disabled in the catalog until a live preflight.
+- Qwen-Image 2.1 (t2i and i2i) is research-licensed; it is not available to
+  commercial scenarios. The i2i model is an explicit choice (admin/manual), not
+  the t2i auto-default, and its live preflight is still pending.
 - The old volume still holds the general t2i files (FLUX.2 klein 4B /
   Qwen-Image-2512); ComfyUI sees them but this manifest does not verify them.
 - One active image endpoint per modality; the old endpoint remains for rollback.
@@ -185,7 +187,7 @@ health, cancellation, manifest pinning (six files, two models), shell syntax.
 - The endpoint image is the versioned copy of `models-manifest.txt`; adding a
   model means rebuilding the image (or overriding `MANIFEST` on the endpoint).
 - MIG slices (e.g. `BLACKWELL_96` 2g.48gb) are visible only in the ComfyUI log,
-  not in `telemetry.gpu_class`; pin 48 GB full cards if latency matters.
+  not in `telemetry.gpu_class`; pin full 80 GB cards if latency matters.
 
 ## Licenses
 
